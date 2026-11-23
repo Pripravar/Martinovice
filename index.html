@@ -3762,7 +3762,10 @@ function loadVykresy(){
   }, function(){ /* tichý fail – statické výkresy fungují i bez tohoto */ });
 }
 // Vrátí pole nahraných výkresů pro dané číslo SO (formát stejný jako SO_VYKRESY položky + _vkey/ownerUid)
+// Klíč v RTDB nesmí obsahovat . # $ [ ] / (jinak Firebase zápis odmítne → „selhalo" u SO 360.1 apod.).
+function _vykDbKey(k){ return String(k==null?'':k).replace(/[.#$\[\]\/]/g,'_'); }
 function uploadedVykresyFor(soId){
+  soId = _vykDbKey(soId);
   var node = (window.uploadedVykresy && window.uploadedVykresy[soId]) || null;
   if(!node) return [];
   return Object.keys(node).map(function(k){
@@ -3996,7 +3999,7 @@ function _vykUpGo(){
       var rec = { soubor:soubor, nazev:nazev, typ:'⬆ nahráno', dokTyp:dokTyp,
         ownerUid:(window.currentUser?window.currentUser.uid:''), author:(window.currentUser?window.currentUser.name:''), origName:f.name, ts:Date.now() };
       if(kmRanges[i]){ rec.kmOd = kmRanges[i].od; rec.kmDo = kmRanges[i].do; }
-      return db.ref('vykresy_uzivatelske/'+soNum).push(rec);
+      return db.ref('vykresy_uzivatelske/'+_vykDbKey(soNum)).push(rec);
     }).then(function(){ done++; st.textContent = '⏳ Nahrávám '+done+'/'+total+'…'; next(i+1); })
       .catch(function(e){ console.error('vyk upload:', e); fail++; next(i+1); });
   })(0);
@@ -4047,7 +4050,7 @@ function uploadVykresToGitHub(soId, nazev, origName, base64){
         author: (window.currentUser ? window.currentUser.name : (u.displayName||'')),
         origName: origName, ts: Date.now()
       };
-      return db.ref('vykresy_uzivatelske/' + soNum).push(meta);
+      return db.ref('vykresy_uzivatelske/' + _vykDbKey(soNum)).push(meta);
     })
     .then(function(){ hideSync(); showToast('✅ Výkres přidán', 2000); logActivity('📐', 'nahrál/a výkres' + (soNum?(' k SO '+soNum):'') + (nazev?(' („'+nazev+'")'):'')); try { reopenDocPanel(); } catch(e){} })
     .catch(function(e){ console.error('uploadVykres exc:', e && (e.code||e.message)); hideSync(); showToast('❌ Nahrání výkresu selhalo', 3500); });
@@ -4060,6 +4063,7 @@ function delCurrentVykres(){
 }
 // Smazání nahraného výkresu (jen vlastník) – maže jen DB záznam, PDF v repu zůstává
 function deleteUploadedVykres(soNum, vkey){
+  soNum = _vykDbKey(soNum);
   var node = (window.uploadedVykresy && window.uploadedVykresy[soNum] && window.uploadedVykresy[soNum][vkey]) || null;
   if(!node){ showToast('Výkres nenalezen', 2000); return; }
   if(!canDeleteRecord(node)){ showToast('🔒 Výkres může odebrat jen ten, kdo ho nahrál', 3000); return; }
