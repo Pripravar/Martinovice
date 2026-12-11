@@ -4,7 +4,7 @@
 // DŮLEŽITÉ: HTML/navigace jde NETWORK-FIRST. Připnutá PWA na iOS si jinak
 // drží starý index.html z cache a po pushi neukazuje aktualizaci. Online
 // se vždy stáhne čerstvý HTML, offline padá zpět na poslední cache.
-var CACHE_NAME = 'martinovice-v0.61-2026-11-23-vykresKlicTecka';
+var CACHE_NAME = 'martinovice-v0.62-2026-12-11-dodakStazeni';
 var ASSETS = [
   './',
   './index.html',
